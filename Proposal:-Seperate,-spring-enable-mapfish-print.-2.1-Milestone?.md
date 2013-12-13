@@ -1,9 +1,9 @@
 Mapfish print is an application that has servlet and command line wrappers.
 
 ## Proposal 1:
-I propose splitting the application in mapfish-print-core, and then sub-projects, mapfish-print-web, and mapfish-print-cli which inherit/wrap the core capabilities.
+I propose splitting the application into mapfish-print-core, and then sub-projects, mapfish-print-web, and mapfish-print-cli which inherit/wrap the core capabilities.
 
-This will allow better organization and navigation of the code and project.  This will also support allowing continued advances while keeping the code in sync with other upstream projects.
+This will allow better organization and navigation of the code and project.
 
 ## Proposal 2:
 I propose fully integrating the application into the spring framework.  This would provide many benefits.
