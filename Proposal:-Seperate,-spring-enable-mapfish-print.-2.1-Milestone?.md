@@ -13,3 +13,9 @@ Second, by spring enabling the code, a world of plugins and extensions become av
 
 Spring-web info can be found: http://docs.spring.io/spring/docs/3.2.x/spring-framework-reference/html/mvc.html
 Spring-cli info can be found at: http://docs.spring.io/spring-shell/docs/current/reference/html/dev-shell.html
+
+## Proposal 3:
+Further segment the mapfish-print-core codebase to allow different implementation of certain functions (some people may want to use geotools geojson support instead of mapfish. The same for json parsers, etc).
+By abstracting these implementation decisions out of the core codebase, we would make the library much more applicable to downstream projects.  
+
+Currently the code is very mapfish centric, while the majority of the application is more aligned with OpenLayers and client side mapping than server side functionality anyway.  This would also allow for more upstream libraries to be integrated and the possibility for less code to write (and maintain).
