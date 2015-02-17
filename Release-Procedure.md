@@ -32,6 +32,6 @@ Set the version `build.gradle` to SNAPSHOT for the next version. For example if 
     git commit -m 'Set version back to snapshot '
 
 
-### Tag
+### Maven
 
 TODO: Update Maven
