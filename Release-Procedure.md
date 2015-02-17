@@ -16,7 +16,7 @@ Update the version number in `build.gradle` to reflect the target release.  Crea
 Tag the release and push the tag.
 
     git tag -a release/3.2.0 -m 'release/3.2.0'
-    git push --tags upstream
+    git push --tags upstream development
 
 ### Set the version in `build.gradle` to SNAPSHOT
 
