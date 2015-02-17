@@ -22,11 +22,11 @@ Tag the release and push the tag.
 
 Set the version `build.gradle` to SNAPSHOT for the next version. For example if we are about to release `3.2.0`, the snapshot version will be `3.3-SNAPSHOT`.
 
-
+```
     allprojects {
         group = 'org.mapfish.print'
         version = '3.3-SNAPSHOT'
-
+```
 
     git add build.gradle
     git commit -m 'Set version back to snapshot '
