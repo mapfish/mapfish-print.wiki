@@ -45,6 +45,15 @@ In order to make this work the following configuration is required:
 * Have GeoServer configured to read username and roles from headers
 * Have GeoServer behind a proxy (or have a Servlet Filter configured) which removes the security header information from unauthorized requests. (IE any requests not from Mapfish Print).   
 
+**Advantages:**
+
+* Simple Configuration
+
+**Disadvantages:**
+
+* Requires GeoServer and Mapfish Print can have private communication
+* Requires that a proxy or filter removes security headers from GeoServer Requests that do not come from Mapfish Print
+
 #### CAS Proxy Tickets
 A more complex (but ostensibly the _correct_) way is to use the Proxy Tickets functionality that is part of the CAS protocol.  
 
@@ -56,6 +65,15 @@ The solution behaves as follows:
 * Mapfish Print makes the request to GeoServer with the added cas proxy ticket added to the request
 * GeoServer recognizes the ticket and checks with the CAS server to verify that it is a valid proxy ticket
 * GeoServer uses the authorization obtained through the verification phase of the proxy ticket to apply the appropriate security rules to the request.
+
+**Advantages:**
+
+* Most secure solution
+* Works as CAS was designed to work
+
+**Disadvantages:**
+
+* Most difficult to configure as GeoServer and Mapfish Print must have a significant amount of extra configuration options set
 
 #### Privileged User Mapping
 This solution is kind of a hack.  It supposes that the _Forward Authentication Headers_ can't be used.  In this solution Mapfish Print has a set of User credentials that it is 
@@ -70,6 +88,31 @@ The solution behaves as follows:
 
 This solution requires that the Roles assigned to users can be matched to one of the users that is known to Mapfish Print.  
 
-*Advantages:*
+**Advantages:**
+
+* This solution is not restricted to GeoServer
+* The server does not have to be on the same network as Mapfish Print
+
+**Disadvantages:**
+
+* Restricts how user authorization can be configured because they must always match up with those in Mapfish Print
+* More likely to get incorrect security since it depends on the mapping from arbitrary user authorization to a Mapfish Print _known_ user authorization 
+* Potentially annoying to configure and maintain (but not too difficult)
 
 #### Use a CAS aware Security Proxy
+
+Both Mapfish Print and GeoServer are protected by a Proxy that is CAS-aware.  Proxy sends headers to GeoServer and Mapfish Print containing the security information.  Mapfish Print and GeoServer are configured
+to read authorization from HTTP headers.
+
+The [GeOrchestra Security Proxy](https://github.com/georchestra/georchestra/tree/14.12/security-proxy) can be used in this capacity since it has already been configured to work with CAS and sends
+the authorization information via HTTP headers sec-user and sec-role. 
+
+**Advantages:**
+
+* Minimal configuration of Mapfish Print and GeoServer (does not need [255](https://github.com/mapfish/mapfish-print/issues/255) and thus can be used immediately).
+
+**Disadvantages:**
+
+* Requires Proxy to protect GeoServer and Mapfish Print (making infrastructure more complex)
+* All secured GeoServer instances must be protected by the proxy.
+* all Mapfish Print instances must be protected by the proxy
