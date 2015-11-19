@@ -18,6 +18,10 @@ Tag the release and push the tag.
     git tag -a release/3.2.0 -m 'release/3.2.0'
     git push --tags upstream development
 
+### Upload release to Sonatype
+
+Upload the release to Sonatype as described here: https://github.com/mapfish/mapfish-print/blob/development/publish/README.rst
+
 ### Set the version in `build.gradle` to SNAPSHOT
 
 Set the version `build.gradle` to SNAPSHOT for the next version. For example if we are about to release `3.2.0`, the snapshot version will be `3.3-SNAPSHOT`.
@@ -30,8 +34,3 @@ Set the version `build.gradle` to SNAPSHOT for the next version. For example if 
 
     git add build.gradle
     git commit -m 'Set version back to snapshot'
-
-
-### Maven
-
-TODO: Update Maven
