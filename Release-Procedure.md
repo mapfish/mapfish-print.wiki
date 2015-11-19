@@ -34,3 +34,7 @@ Set the version `build.gradle` to SNAPSHOT for the next version. For example if 
 
     git add build.gradle
     git commit -m 'Set version back to snapshot'
+
+### Update docs
+
+TODO
