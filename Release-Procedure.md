@@ -16,11 +16,11 @@ Update the version number in `build.gradle` to reflect the target release.  Crea
 Tag the release and push the tag.
 
     git tag -a release/3.2.0 -m 'release/3.2.0'
-    git push --tags upstream development
+    git push --tags upstream master
 
 ### Upload release to Sonatype
 
-Upload the release to Sonatype as described here: https://github.com/mapfish/mapfish-print/blob/development/publish/README.rst
+Upload the release to Sonatype as described here: https://github.com/mapfish/mapfish-print/blob/master/publish/README.rst
 
 ### Set the version in `build.gradle` to SNAPSHOT
 
