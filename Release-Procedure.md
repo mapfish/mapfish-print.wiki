@@ -37,4 +37,4 @@ Set the version `build.gradle` to SNAPSHOT for the next version. For example if 
 
 ### Update docs
 
-TODO
+See https://github.com/mapfish/mapfish-print/tree/master/docs
