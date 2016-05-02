@@ -2,7 +2,11 @@ See the [README](https://github.com/mapfish/mapfish-print/blob/master/README.rst
 
 We have on file CLAs from the following people:
 
-# ICLA (Individual)
+# ICLA (Individual) 
+
+Received via the [digital agreement](http://goo.gl/forms/QO9UELxM9m) ([responses](https://docs.google.com/a/camptocamp.com/forms/d/1eTv4FNmf5AujhCaK5YxuF5uSKs5r18DHqkIubOVkceQ/edit?usp=forms_home&ths=true#responses)).
+
+* ...
 
 # CCLA (Company)
 
