@@ -5,8 +5,43 @@ With the following values, you will have a print with:
   - Expose the JMX metrics to Prometheus.
 
 ```yaml
+metadata:
+  enabled: true
+
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 33 # www-data
+
+ingress:
+  enabled: true
+  hostGroups:
+    test:
+      tls:
+        enabled: true
+      hosts:
+        - my-technical-url.example.com
+    main:
+      tls:
+        enabled: true
+      hosts:
+        - print.example.com
+
+configMaps:
+  content:
+    jmxExporterYaml:
+      type: yaml
+      value:
+        startDelaySeconds: 30
+        username:
+        password:
+        ssl: false
+        lowercaseOutputLabelNames: true
+        lowercaseOutputName: true
+
 services:
   print:
+    enabled: true
+
     volumes:
       jmx-exporter-jar:
         emptyDir: {}
@@ -14,10 +49,13 @@ services:
         configMap:
           name: self
           items:
-            - key: jmx-exporter.yaml
+            - key: jmxExporterYaml
 
-    initContainer:
+    initContainers:
       jmx-exporter:
+        image:
+          repository: bitnami/jmx-exporter
+          tag: 0.18.0
         command:
           - /bin/bash
           - -c
@@ -36,8 +74,11 @@ services:
           /jmx-exporter-jar/:
             name: jmx-exporter-jar
 
-    container:
+    containers:
       print:
+        image:
+          repository: camptocamp/mapfish_print
+          tag: '3.30'
         env:
           LOG_LEVEL:
             value: INFO
@@ -62,7 +103,7 @@ services:
           PGPASSWORD:
             type: secret
             name: database
-            key: password      
+            key: password
           PGOPTIONS:
             value: -c statement_timeout=30000
           PGSCHEMA:
@@ -90,6 +131,10 @@ services:
             value: '30000'
           CATALINA_CACHEDURATION:
             value: '60'
+          # <Non heap percentage> = 800Mo / <limit.memory> * 100 = 9.8
+          # => good value: 90 - <Non heap percentage>
+          JAVA_MAXRAMPERCENTAGE:
+            value: '80'
           JAVA_INETADDR_TTL:
             value: '30'
           JAVA_MINRAMPERCENTAGE:
@@ -138,20 +183,26 @@ services:
               $(EXTRA_CATALINA_OPTS)
             order: 1
           SENTRY_DSN:
-            value: https://0454083c8df943d0a256825b83b36e5e:dd63b83297d0422bb294bc5effa4c3f8@o330647.ingest.sentry.io/1853817
+            value: https://...@....ingest.sentry.io/...
           SENTRY_TAGS:
             value: service:print
+          SENTRY_RELEASE:
+            type: configMap
+            name: self-metadata
+            key: SERVICE_PRINT_CONTAINER_PRINT_IMAGE_TAG
+          SENTRY_ENVIRONMENT:
+            value: prod
 
         ports:
           prometheus:
-              containerPort: 9111
-              protocol: TCP
+            containerPort: 9111
+            protocol: TCP
           http:
             containerPort: 8080
             protocol: TCP
 
-        volumesMounts:
-          /usr/local/tomcat/jmx-exporter.yaml:            
+        volumeMounts:
+          /usr/local/tomcat/jmx-exporter.yaml:
             name: jmx-exporter-config
             subPath: jmx-exporter.yaml
           /usr/local/tomcat/jmx-lib:
