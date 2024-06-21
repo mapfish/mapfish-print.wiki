@@ -3,6 +3,15 @@ To publish the print, you can use this generic HELM chart [HELM custom Pod](http
 With the following values, you will have a print with:
   - Use a database to make the cluster mode working.
   - Expose the JMX metrics to Prometheus.
+  - Configure a PodDisruptionBudget.
+  - Configure an Ingress.
+
+To expose the JMX metrics to Prometheus, we:
+  - Get the `jmx_prometheus_javaagent.jar` from the `bitnami/jmx-exporter` image.
+  - Create a `jmx-exporter.yaml` configuration in a ConfigMap.
+  - Run java with a `-javaagent:...` argument.
+  - Configure a `prometheus` port.
+  - Create a PodMonitor object to indicate to the Prometheus operator where he should get the metrics.
 
 ```yaml
 metadata:
@@ -41,15 +50,40 @@ configMaps:
 services:
   print:
     enabled: true
+    replicaCount: 2
+
+    pdb:
+      enabled: true
+
+    ingress:
+      enabled: true
+      path: /
+
+    service:
+      type: ClusterIP
+      servicePort: 80
+      ports:
+        - name: http
+          port: 8080
+          protocol: TCP
+          targetPort: http
+
+    podMonitor:
+      enabled: true
+      endpoint:
+        port: prometheus
+        interval: 10s
+        honorLabels: true
 
     volumes:
       jmx-exporter-jar:
         emptyDir: {}
-      jmx-exporter.yaml:
+      jmx-exporter-config:
         configMap:
           name: self
           items:
             - key: jmxExporterYaml
+              path: jmx-exporter.yaml
 
     initContainers:
       jmx-exporter:
@@ -215,5 +249,4 @@ services:
             memory: 2Gi
             cpu: '2'
             ephemeral-storage: 256Mi
-
 ```
