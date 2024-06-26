@@ -272,6 +272,15 @@ services:
           initialDelaySeconds: 15
           failureThreshold: 50
           periodSeconds: 120
+
+        lifecycle:
+          preStop:
+            exec:
+              command:
+                - /bin/bash
+                - -c
+                - /usr/local/tomcat/bin/docker_pre_stop_print.sh $(PRINT_TERMINATION_GRACE_PERIOD_SECONDS) || true
+
         volumeMounts:
           /usr/local/tomcat/jmx-exporter.yaml:
             name: jmx-exporter-config
