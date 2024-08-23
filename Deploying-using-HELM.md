@@ -163,6 +163,8 @@ services:
             value: '100000000' # 100 MB
           PRINT_MAXNUMBEROFRUNNINGPRINTJOBS:
             value: '2'
+          PRINT_TERMINATION_GRACE_PERIOD_SECONDS:
+            value: '600'
           EXTRA_JARS:
             value: /usr/local/tomcat/webapps/ROOT/print-apps/mfp-extras/jars
           EXTRA_JAVA_OPTS:
@@ -261,25 +263,13 @@ services:
             port: http
           initialDelaySeconds: 15
           periodSeconds: 30
-        startupProbe:
-          exec:
-            # Be sure that the EPSG 2056 exists, see: https://jira.camptocamp.com/browse/GSGMF-1606
-            command:
-              - curl
-              - http://localhost:8080/print/examples:simple/buildreport.pdf
-              - --data-raw
-              - spec=%7B%0D%0A++++%22layout%22%3A+%22A4+portrait%22%2C%0D%0A++++%22attributes%22%3A+%7B%22map%22%3A+%7B%0D%0A++++++++%22center%22%3A+%5B%0D%0A++++++++++++1200000%2C%0D%0A++++++++++++2600000%0D%0A++++++++%5D%2C%0D%0A++++++++%22rotation%22%3A+0%2C%0D%0A++++++++%22longitudeFirst%22%3A+true%2C%0D%0A++++++++%22layers%22%3A+%5B%5D%2C%0D%0A++++++++%22scale%22%3A+100000000%2C%0D%0A++++++++%22projection%22%3A+%22EPSG%3A2056%22%2C%0D%0A++++++++%22dpi%22%3A+72%0D%0A++++%7D%7D%0D%0A%7D
-          initialDelaySeconds: 15
-          failureThreshold: 50
-          periodSeconds: 120
 
         lifecycle:
           preStop:
             exec:
               command:
-                - /bin/bash
-                - -c
-                - /usr/local/tomcat/bin/docker_pre_stop_print.sh $(PRINT_TERMINATION_GRACE_PERIOD_SECONDS) || true
+                - /usr/local/tomcat/bin/docker-pre-stop-print.sh
+                - $(PRINT_TERMINATION_GRACE_PERIOD_SECONDS)
 
         volumeMounts:
           /usr/local/tomcat/jmx-exporter.yaml:
